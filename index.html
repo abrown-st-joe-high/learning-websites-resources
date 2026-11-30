@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build a Website: A Simple Tutorial</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#5b6478;--accent:#2f6fed;--onaccent:#fff;--code:#0f172a;--codetext:#e2e8f0;--border:#dfe3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b1f2a;--text:#e8ebf3;--muted:#9aa3b8;--accent:#6b9bff;--onaccent:#0b0e14;--code:#0b0e14;--border:#2c3342;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b1f2a;--text:#e8ebf3;--muted:#9aa3b8;--accent:#6b9bff;--onaccent:#0b0e14;--code:#0b0e14;--border:#2c3342;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 20px 8px;max-width:900px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.9rem}
+header p{margin:0;color:var(--muted)}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 20px;max-width:900px;margin:0 auto}
+#tabs button{flex:none;border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer}
+#tabs button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+main{max-width:900px;margin:0 auto;padding:0 20px 40px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:1.4rem}
+h3{margin:18px 0 6px;font-size:1.05rem}
+ul.notes{padding-left:20px;margin:8px 0}
+code{font-family:"Courier New",monospace;background:rgba(127,127,127,.18);padding:1px 5px;border-radius:4px;font-size:.9em}
+.file{margin:12px 0;border-radius:8px;overflow:hidden;background:var(--code)}
+.file .bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:rgba(255,255,255,.08);color:var(--codetext);font:13px "Courier New",monospace}
+.file button{background:none;border:1px solid rgba(255,255,255,.3);color:var(--codetext);border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+.file pre{margin:0;padding:12px;overflow-x:auto;color:var(--codetext);font:13px/1.5 "Courier New",monospace}
+iframe{width:100%;border:1px solid var(--border);border-radius:8px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid .card{margin:0}
+.go{background:none;border:0;color:var(--accent);font:inherit;padding:0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌐 Build a Website</h1>
+  <p>A simple, step-by-step tutorial. Pick a tab, read the code, and see the result.</p>
+</header>
+<div id="tabs"></div>
+<main id="panel"></main>
+
+<script>
+function svg(w,h,c1,c2){
+  var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" fill="white" font-family="Arial" font-size="'+Math.round(Math.min(w,h)/7)+'" text-anchor="middle" dominant-baseline="middle">'+w+' x '+h+'</text></svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(s).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+}
+var PHOTOS={
+  'images/photo1.jpg':svg(800,500,'#1e6fd9','#17b3a3'),
+  'images/photo2.jpg':svg(400,700,'#f2994a','#eb5757'),
+  'images/photo3.jpg':svg(600,600,'#27ae60','#a8d94f'),
+  'images/photo4.jpg':svg(900,300,'#8e44ad','#3d5afe'),
+  'images/photo5.jpg':svg(500,400,'#e84393','#fd9644')
+};
+
+var EX={
+css:{label:'Basic CSS file',title:'Basic CSS in a separate file',
+ intro:'Instead of putting styles inside every page, keep them in one file (usually <code>style.css</code>) and link it from the <code>&lt;head&gt;</code>. Every page that links to it shares the same look.',
+ notes:['Both files must be in the same folder (or use the correct path in <code>href</code>).','A CSS rule has a <b>selector</b> (what to style) and <b>properties</b> (how to style it).','<code>p</code> styles every paragraph, <code>.intro</code> styles anything with <code>class="intro"</code>, and <code>#special</code> styles the one element with <code>id="special"</code>.'],
+ h:260,
+ html:'<!DOCTYPE html>\n<html>\n<head>\n  <title>My Page</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Hello World</h1>\n  <p>A normal paragraph.</p>\n  <p class="intro">This paragraph uses a class.</p>\n  <p id="special">This one uses an id.</p>\n</body>\n</html>',
+ css:'body {\n  background-color: #eef3ff;\n  font-family: Arial, sans-serif;\n}\n\nh1 {\n  color: darkblue;\n  text-align: center;\n}\n\n.intro {\n  font-size: 22px;\n}\n\n#special {\n  color: crimson;\n  font-weight: bold;\n}'},
+bg:{label:'Background image',title:'Set the background to an image',
+ intro:'Use the CSS <code>background-image</code> property on the <code>body</code>. The extra properties control how the picture fits the screen.',
+ notes:['<code>url("images/photo1.jpg")</code> is the path to your picture. Put images in an <code>images</code> folder next to your HTML file.','<code>background-size: cover</code> stretches the image to fill the screen without squishing it.','<code>background-attachment: fixed</code> keeps the image still while the page scrolls.'],
+ h:300,
+ html:'<!DOCTYPE html>\n<html>\n<head>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <div class="box">\n    <h1>My Cool Page</h1>\n    <p>The picture is behind everything.</p>\n  </div>\n</body>\n</html>',
+ css:'body {\n  background-image: url("images/photo1.jpg");\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;\n  background-attachment: fixed;\n}\n\n.box {\n  background-color: rgba(255, 255, 255, 0.8);\n  max-width: 400px;\n  margin: 40px auto;\n  padding: 20px;\n  font-family: Arial, sans-serif;\n}'},
+links:{label:'List of links',title:'A list of links',
+ intro:'A link is an <code>&lt;a&gt;</code> tag with an <code>href</code>. Put each one inside an <code>&lt;li&gt;</code> in a <code>&lt;ul&gt;</code> (bullets) or <code>&lt;ol&gt;</code> (numbers).',
+ notes:['<code>href</code> is where the link goes. Use a full address for other websites or a file name for your own pages.','<code>target="_blank"</code> opens the link in a new tab.','The words between <code>&lt;a&gt;</code> and <code>&lt;/a&gt;</code> are what the visitor clicks.'],
+ h:240,
+ html:'<h2>My Favorite Sites</h2>\n<ul>\n  <li><a href="https://www.wikipedia.org" target="_blank">Wikipedia</a></li>\n  <li><a href="https://www.nasa.gov" target="_blank">NASA</a></li>\n  <li><a href="about.html">My About Page</a></li>\n</ul>\n<link rel="stylesheet" href="style.css">',
+ css:'ul {\n  list-style-type: square;\n  font-family: Arial, sans-serif;\n}\n\nli {\n  margin-bottom: 8px;\n}\n\na {\n  color: teal;\n  text-decoration: none;\n}\n\na:hover {\n  text-decoration: underline;\n}'},
+nav:{label:'Navigation bar',title:'A navigation bar',
+ intro:'A nav bar is just a list of links inside a <code>&lt;nav&gt;</code> tag, styled with CSS so the links sit side by side.',
+ notes:['<code>display: flex</code> lines the links up in a row.','<code>padding</code> makes each link a bigger, easier target.','<code>:hover</code> changes the look when the mouse is over a link.','Copy the same <code>&lt;nav&gt;</code> onto every page so the menu is always there.'],
+ h:170,
+ html:'<nav>\n  <a href="index.html">Home</a>\n  <a href="about.html">About</a>\n  <a href="gallery.html">Gallery</a>\n  <a href="contact.html">Contact</a>\n</nav>\n<h1>Welcome!</h1>\n<link rel="stylesheet" href="style.css">',
+ css:'body {\n  margin: 0;\n  font-family: Arial, sans-serif;\n}\n\nnav {\n  background-color: #333;\n  display: flex;\n}\n\nnav a {\n  color: white;\n  padding: 14px 20px;\n  text-decoration: none;\n}\n\nnav a:hover {\n  background-color: #555;\n}\n\nh1 {\n  padding: 0 20px;\n}'},
+table:{label:'Table',title:'A table',
+ intro:'Tables are built from rows. <code>&lt;tr&gt;</code> is a row, <code>&lt;th&gt;</code> is a header cell, and <code>&lt;td&gt;</code> is a regular cell.',
+ notes:['Every row needs the same number of cells.','<code>border-collapse: collapse</code> removes the gap between cell borders.','<code>tr:nth-child(even)</code> colors every other row to make it easier to read.'],
+ h:260,
+ html:'<table>\n  <tr>\n    <th>Animal</th>\n    <th>Legs</th>\n    <th>Sound</th>\n  </tr>\n  <tr>\n    <td>Dog</td>\n    <td>4</td>\n    <td>Woof</td>\n  </tr>\n  <tr>\n    <td>Bird</td>\n    <td>2</td>\n    <td>Tweet</td>\n  </tr>\n  <tr>\n    <td>Snake</td>\n    <td>0</td>\n    <td>Hiss</td>\n  </tr>\n</table>\n<link rel="stylesheet" href="style.css">',
+ css:'table {\n  border-collapse: collapse;\n  width: 100%;\n  font-family: Arial, sans-serif;\n}\n\nth, td {\n  border: 1px solid #999;\n  padding: 8px;\n  text-align: left;\n}\n\nth {\n  background-color: #2f6fed;\n  color: white;\n}\n\ntr:nth-child(even) {\n  background-color: #eef3ff;\n}'},
+overlay:{label:'Text on an image',title:'Text on top of an image',
+ intro:'Put the image and the text in one <code>&lt;div&gt;</code>. Make the div <code>position: relative</code> and the text div <code>position: absolute</code>, then use classes to place the text wherever you want.',
+ notes:['<code>.image-box</code> is the container. It is the "anchor" the text is positioned against.','<code>.caption</code> holds styles every text label shares. <code>.top-left</code>, <code>.center</code> and <code>.bottom-right</code> only add the position.','One element can use two classes: <code>class="caption center"</code>.'],
+ h:330,
+ html:'<div class="image-box">\n  <img src="images/photo1.jpg">\n  <div class="caption top-left">Top Left</div>\n  <div class="caption center">Big Centered Text</div>\n  <div class="caption bottom-right">Bottom Right</div>\n</div>\n<link rel="stylesheet" href="style.css">',
+ css:'.image-box {\n  position: relative;\n  max-width: 600px;\n}\n\n.image-box img {\n  width: 100%;\n  display: block;\n}\n\n.caption {\n  position: absolute;\n  color: white;\n  background-color: rgba(0, 0, 0, 0.5);\n  padding: 8px 14px;\n  font-family: Arial, sans-serif;\n}\n\n.top-left {\n  top: 10px;\n  left: 10px;\n}\n\n.center {\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  font-size: 28px;\n}\n\n.bottom-right {\n  bottom: 10px;\n  right: 10px;\n}'},
+gallery:{label:'Scrolling gallery',title:'A scrolling image gallery with matching sizes',
+ intro:'Your pictures will almost never be the same size. CSS can force them into identical boxes while keeping them from looking stretched.',
+ notes:['<code>width</code> and <code>height</code> on the <code>img</code> make every picture the same size.','<code>object-fit: cover</code> crops the extra instead of squishing the picture.','<code>overflow-x: auto</code> on the gallery adds a sideways scroll bar.','<code>flex-shrink: 0</code> stops the images from being squeezed smaller.'],
+ h:240,
+ html:'<div class="gallery">\n  <img src="images/photo1.jpg">\n  <img src="images/photo2.jpg">\n  <img src="images/photo3.jpg">\n  <img src="images/photo4.jpg">\n  <img src="images/photo5.jpg">\n</div>\n<link rel="stylesheet" href="style.css">',
+ css:'.gallery {\n  display: flex;\n  gap: 10px;\n  overflow-x: auto;\n  padding: 10px;\n}\n\n.gallery img {\n  width: 220px;\n  height: 160px;\n  object-fit: cover;\n  flex-shrink: 0;\n  border-radius: 6px;\n}'},
+popup:{label:'Image popup',title:'Click an image to make it pop up',
+ intro:'This needs a little JavaScript. Clicking a thumbnail copies its picture into a hidden full-screen overlay and shows it. Clicking the overlay hides it again.',
+ notes:['The overlay <code>#popup</code> is hidden until JavaScript adds the class <code>open</code>.','<code>position: fixed</code> with <code>inset: 0</code> makes it cover the whole screen.','<code>max-width</code> and <code>max-height</code> keep big images from overflowing the screen.','<code>this.src</code> means "the image that was just clicked".'],
+ h:300,
+ html:'<img class="thumb" src="images/photo1.jpg" onclick="openPopup(this.src)">\n<img class="thumb" src="images/photo2.jpg" onclick="openPopup(this.src)">\n<img class="thumb" src="images/photo3.jpg" onclick="openPopup(this.src)">\n\n<div id="popup" onclick="closePopup()">\n  <img id="big">\n</div>\n\n<script>\n  function openPopup(src) {\n    document.getElementById("big").src = src;\n    document.getElementById("popup").classList.add("open");\n  }\n  function closePopup() {\n    document.getElementById("popup").classList.remove("open");\n  }\n<\/script>\n<link rel="stylesheet" href="style.css">',
+ css:'.thumb {\n  width: 140px;\n  height: 100px;\n  object-fit: cover;\n  cursor: pointer;\n  margin: 6px;\n}\n\n#popup {\n  display: none;\n  position: fixed;\n  inset: 0;\n  background-color: rgba(0, 0, 0, 0.85);\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n#popup.open {\n  display: flex;\n}\n\n#popup img {\n  max-width: 90%;\n  max-height: 90%;\n}'}
+};
+
+var TABS=[{id:'start',label:'Start here'}].concat(Object.keys(EX).map(function(k){return {id:k,label:EX[k].label}}));
+var tabsEl=document.getElementById('tabs'),panel=document.getElementById('panel');
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+
+function codeBlock(name,code){
+  var f=el('div','file'),bar=el('div','bar'),b=el('button',null,'Copy'),pre=el('pre');
+  bar.appendChild(el('span',null,name));bar.appendChild(b);
+  pre.textContent=code;f.appendChild(bar);f.appendChild(pre);
+  b.onclick=function(){try{navigator.clipboard.writeText(code).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy'},1200)}).catch(function(){})}catch(e){}};
+  return f;
+}
+
+function buildDemo(ex){
+  var h=ex.html.replace(/<link[^>]*style\.css[^>]*>/,'<style>'+ex.css+'</style>');
+  Object.keys(PHOTOS).forEach(function(k){h=h.split(k).join(PHOTOS[k])});
+  return h;
+}
+
+function showStart(){
+  var c=el('div','card');
+  c.appendChild(el('h2',null,'Common things students want to learn'));
+  c.appendChild(el('p',null,'Websites are built from two languages that work together: <b>HTML</b> says what is on the page, and <b>CSS</b> says how it looks. Here are the things people most often want to do first. Click one to jump to a lesson.'));
+  var g=el('div','grid');
+  [['css','Make my pages look good','Colors, fonts and spacing in one shared CSS file.'],
+   ['bg','Use a picture as my background','Fill the whole page with an image.'],
+   ['links','Link to other pages and sites','Clickable lists of links.'],
+   ['nav','Add a menu across the top','A navigation bar on every page.'],
+   ['table','Show data in a table','Rows, columns and striped colors.'],
+   ['overlay','Put words on a picture','Titles and captions over an image.'],
+   ['gallery','Show lots of photos','A neat, scrolling row of pictures.'],
+   ['popup','Click a photo to enlarge it','An image popup (lightbox).']
+  ].forEach(function(x){
+    var d=el('div','card');
+    d.appendChild(el('h3',null,x[1]));d.appendChild(el('p',null,x[2]));
+    var b=el('button','go','Open lesson');b.onclick=function(){go(x[0])};d.appendChild(b);g.appendChild(d);
+  });
+  c.appendChild(g);panel.appendChild(c);
+
+  var c2=el('div','card');
+  c2.appendChild(el('h2',null,'Your starting point'));
+  c2.appendChild(el('p',null,'Every page starts from this skeleton. Save it as <code>index.html</code>, then add the pieces from the other tabs inside <code>&lt;body&gt;</code>.'));
+  c2.appendChild(codeBlock('index.html','<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>My Website</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Hello, world!</h1>\n  <p>My first web page.</p>\n</body>\n</html>'));
+  c2.appendChild(el('h3',null,'Other good things to learn next'));
+  c2.appendChild(el('ul','notes','<li><b>Fonts and colors:</b> <code>font-family</code>, <code>color</code>, and Google Fonts.</li><li><b>Buttons and hover effects:</b> make things react when the mouse touches them.</li><li><b>Forms:</b> text boxes, checkboxes and submit buttons.</li><li><b>Embedding video:</b> YouTube gives you an <code>&lt;iframe&gt;</code> to paste in.</li><li><b>Mobile friendly pages:</b> the <code>viewport</code> meta tag and flexible widths.</li><li><b>Publishing:</b> free hosting with GitHub Pages so friends can visit your site.</li><li><b>Fixing mistakes:</b> check that every opening tag has a closing tag, and use your browser\u2019s Inspect tool.</li>'));
+  panel.appendChild(c2);
+}
+
+function showEx(id){
+  var ex=EX[id],c=el('div','card');
+  c.appendChild(el('h2',null,ex.title));
+  c.appendChild(el('p',null,ex.intro));
+  c.appendChild(el('h3',null,'The code'));
+  c.appendChild(codeBlock('index.html',ex.html));
+  c.appendChild(codeBlock('style.css',ex.css));
+  c.appendChild(el('h3',null,'How it works'));
+  c.appendChild(el('ul','notes',ex.notes.map(function(n){return '<li>'+n+'</li>'}).join('')));
+  c.appendChild(el('h3',null,'Live result'));
+  var f=document.createElement('iframe');f.style.height=ex.h+'px';f.title='Live result';f.srcdoc=buildDemo(ex);
+  c.appendChild(f);panel.appendChild(c);
+}
+
+function go(id){
+  if(!TABS.some(function(t){return t.id===id}))id='start';
+  panel.innerHTML='';
+  Array.prototype.forEach.call(tabsEl.children,function(b){b.classList.toggle('on',b.dataset.id===id)});
+  if(id==='start')showStart();else showEx(id);
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  window.scrollTo(0,0);
+}
+
+TABS.forEach(function(t){var b=el('button',null,t.label);b.dataset.id=t.id;b.onclick=function(){go(t.id)};tabsEl.appendChild(b)});
+window.addEventListener('hashchange',function(){go(location.hash.slice(1))});
+go(location.hash.slice(1));
+</script>
+</body>
+</html>
