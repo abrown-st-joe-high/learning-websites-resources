@@ -105,7 +105,367 @@ popup:{label:'Image popup',title:'Click an image to make it pop up',
  css:'.thumb {\n  width: 140px;\n  height: 100px;\n  object-fit: cover;\n  cursor: pointer;\n  margin: 6px;\n}\n\n#popup {\n  display: none;\n  position: fixed;\n  inset: 0;\n  background-color: rgba(0, 0, 0, 0.85);\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n\n#popup.open {\n  display: flex;\n}\n\n#popup img {\n  max-width: 90%;\n  max-height: 90%;\n}'}
 };
 
-var TABS=[{id:'start',label:'Start here'}].concat(Object.keys(EX).map(function(k){return {id:k,label:EX[k].label}}));
+Object.assign(EX,{
+arrows:{label:'Gallery arrows',title:'An image popup with left and right arrows',
+ intro:'Build on the popup lesson: keep a list of the pictures, remember which one is showing, and add arrow buttons (and the keyboard arrow keys) that change the number. Visitors can flip through the whole gallery without closing the popup.',
+ notes:['The <code>images</code> array lists every picture. <code>current</code> remembers which one is showing.','<code>(current + change + images.length) % images.length</code> wraps around: after the last picture it goes back to the first.','<code>event.stopPropagation()</code> stops a click on an arrow from also closing the popup.','The <code>keydown</code> listener lets people use the left and right arrow keys and Escape. Click inside the live result first so it can hear your keyboard.'],
+ h:300,
+ html:`<img class="thumb" src="images/photo1.jpg" onclick="openPopup(0)">
+<img class="thumb" src="images/photo2.jpg" onclick="openPopup(1)">
+<img class="thumb" src="images/photo3.jpg" onclick="openPopup(2)">
+<img class="thumb" src="images/photo4.jpg" onclick="openPopup(3)">
+<img class="thumb" src="images/photo5.jpg" onclick="openPopup(4)">
+
+<div id="popup" onclick="closePopup()">
+  <button class="arrow left" onclick="event.stopPropagation(); step(-1)">&#10094;</button>
+  <img id="big" onclick="event.stopPropagation()">
+  <button class="arrow right" onclick="event.stopPropagation(); step(1)">&#10095;</button>
+</div>
+
+<script>
+  var images = [
+    "images/photo1.jpg",
+    "images/photo2.jpg",
+    "images/photo3.jpg",
+    "images/photo4.jpg",
+    "images/photo5.jpg"
+  ];
+  var current = 0;
+
+  function show() {
+    document.getElementById("big").src = images[current];
+  }
+  function openPopup(n) {
+    current = n;
+    show();
+    document.getElementById("popup").classList.add("open");
+  }
+  function closePopup() {
+    document.getElementById("popup").classList.remove("open");
+  }
+  function step(change) {
+    current = (current + change + images.length) % images.length;
+    show();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "Escape") closePopup();
+  });
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ css:`.thumb {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  cursor: pointer;
+  margin: 6px;
+}
+
+#popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  align-items: center;
+  justify-content: center;
+}
+
+#popup.open {
+  display: flex;
+}
+
+#popup #big {
+  max-width: 75%;
+  max-height: 85%;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  color: white;
+  background-color: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.left { left: 15px; }
+.right { right: 15px; }`},
+scroll:{label:'Scroll animations',title:'Move, animate and pop up things while scrolling',
+ intro:'Elements start hidden and shifted out of place. A small script watches the screen, and when an element scrolls into view it adds the class <code>visible</code>. CSS transitions then animate it into its final spot. Scroll down inside the live result to try it.',
+ notes:['<code>.reveal</code> is the starting state (invisible). <code>.visible</code> is the ending state. The <code>transition</code> animates between them.','Extra classes choose the motion: <code>slide-left</code> and <code>slide-right</code> move sideways, <code>pop</code> grows from small.','<code>IntersectionObserver</code> is the browser telling you "this element just came on screen."','<code>threshold: 0.2</code> means "trigger when 20% of it is showing." Removing <code>visible</code> when it leaves lets the animation replay every time.'],
+ h:300,
+ html:`<div class="spacer">Scroll down &darr;</div>
+
+<h2 class="reveal slide-left">I slide in from the left</h2>
+<p class="reveal slide-right">I slide in from the right</p>
+<div class="reveal pop box">I pop up!</div>
+<h2 class="reveal">I just fade in</h2>
+
+<div class="spacer">The end</div>
+
+<script>
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+      } else {
+        entry.target.classList.remove("visible");
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll(".reveal").forEach(function (el) {
+    observer.observe(el);
+  });
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+.spacer {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: gray;
+}
+
+.reveal {
+  opacity: 0;
+  margin: 40px 20px;
+  transition: opacity 0.8s, transform 0.8s;
+}
+
+.slide-left { transform: translateX(-120px); }
+.slide-right { transform: translateX(120px); }
+.pop { transform: scale(0.4); }
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.box {
+  background-color: #2f6fed;
+  color: white;
+  width: 200px;
+  padding: 30px;
+  text-align: center;
+  border-radius: 12px;
+}`},
+glass:{label:'Glass effect',title:'Transparent "liquid glass" panels',
+ intro:'Glass looks see-through and blurs whatever is behind it. You need two ideas: a <b>semi-transparent color</b> (<code>rgba</code>) and <code>backdrop-filter: blur()</code>. Put the glass on top of a picture or colorful shapes, or there is nothing to see through it.',
+ notes:['<code>rgba(255, 255, 255, 0.2)</code> is white at 20% strength. The last number is opacity from 0 (invisible) to 1 (solid). Try other colors, like <code>rgba(0, 120, 255, 0.25)</code> for blue glass.','<code>backdrop-filter: blur(12px)</code> blurs what is behind the panel, not the panel\u2019s own text.','A thin light border and a soft shadow make the edges look like real glass.','Safari needs the extra <code>-webkit-backdrop-filter</code> line.'],
+ h:320,
+ html:`<div class="scene">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="glass">
+    <h2>Glass Card</h2>
+    <p>I am see-through and blurry!</p>
+  </div>
+  <div class="glass pill">A small glass pill</div>
+</div>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background-image: url("images/photo1.jpg");
+  background-size: cover;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+}
+.b1 { width: 130px; height: 130px; background: #ffd93d; top: 25px; left: 18%; }
+.b2 { width: 160px; height: 160px; background: #ff6b6b; bottom: 15px; right: 16%; }
+
+.glass {
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  color: white;
+  padding: 20px 30px;
+  text-align: center;
+}
+
+.glass h2 { margin: 0 0 6px; }
+.glass p { margin: 0; }
+.pill { border-radius: 999px; padding: 10px 24px; }`},
+timed:{label:'Timed appearance',title:'Make things appear one at a time',
+ intro:'<code>setTimeout</code> waits a number of milliseconds (1000 = 1 second) and then runs a function. Give each element a longer wait than the one before it, and they appear in order.',
+ notes:['<code>setTimeout(function, milliseconds)</code> runs the function once, after the delay.','The loop gives item 0 a 1 second wait, item 1 a 2 second wait, and so on: <code>(i + 1) * 1000</code>. Change 1000 to speed up or slow down.','Items start with <code>opacity: 0</code>. Adding the class <code>show</code> makes CSS fade them in.','No JavaScript option: give each element a different <code>animation-delay</code> in CSS.'],
+ h:290,
+ html:`<button onclick="start()">Replay</button>
+
+<h2 class="item">First, a title appears...</h2>
+<p class="item">...then a sentence slides in...</p>
+<p class="item">...then another one...</p>
+<h2 class="item">...and finally the big finish!</h2>
+
+<script>
+  function start() {
+    var items = document.querySelectorAll(".item");
+
+    items.forEach(function (item) {
+      item.classList.remove("show");
+    });
+
+    items.forEach(function (item, i) {
+      setTimeout(function () {
+        item.classList.add("show");
+      }, (i + 1) * 1000);
+    });
+  }
+
+  start();
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+button {
+  padding: 8px 14px;
+  font-size: 16px;
+}
+
+.item {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.item.show {
+  opacity: 1;
+  transform: none;
+}`},
+video:{label:'Video background',title:'A looping video background from a local file',
+ intro:'Put your video file in your project folder (for example in a <code>videos</code> folder), then stretch a <code>&lt;video&gt;</code> tag across the whole page behind everything else.',
+ notes:['<code>autoplay</code> starts it, <code>loop</code> repeats it forever, <code>muted</code> is required because browsers block autoplay with sound, and <code>playsinline</code> stops phones from forcing full screen.','<code>src="videos/background.mp4"</code> is a path from your HTML file to the video. Use .mp4 (H.264) for the best support, and keep the file small (a few MB) so the page loads fast.','<code>position: fixed</code>, full width and height, and <code>object-fit: cover</code> make it fill the screen like a background image. <code>z-index: -1</code> puts it behind your content.','If you see nothing, check the file name, the folder, and capital letters in the path.','There is no video file in this tutorial, so the live result uses a moving color gradient as a stand-in.'],
+ h:260,
+ html:`<video id="bg-video" autoplay muted loop playsinline>
+  <source src="videos/background.mp4" type="video/mp4">
+</video>
+
+<div class="content">
+  <h1>Video Background</h1>
+  <p>This text sits on top of the looping video.</p>
+</div>
+<link rel="stylesheet" href="style.css">`,
+ demoHtml:`<div id="bg-video"></div>
+<div class="content">
+  <h1>Video Background</h1>
+  <p>This text sits on top of the looping video.</p>
+</div>
+<link rel="stylesheet" href="style.css">
+<style>#bg-video{background:linear-gradient(120deg,#1e6fd9,#8e44ad,#e84393,#17b3a3);background-size:400% 400%;animation:shift 8s ease infinite}@keyframes shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}</style>`,
+ css:`body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+#bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+
+.content {
+  color: white;
+  text-align: center;
+  padding-top: 70px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}`},
+fontsize:{label:'Font size',title:'Changing the font size',
+ intro:'Use the <code>font-size</code> property. You can set it in fixed units (<code>px</code>) or relative units (<code>rem</code>, <code>em</code>, <code>%</code>).',
+ notes:['<code>px</code> is a fixed number of pixels. Normal body text is 16px.','<code>rem</code> is relative to the page\u2019s base size: 1rem is 16px, 2rem is 32px. It adapts if a visitor makes their browser text bigger.','<code>em</code> and <code>%</code> are relative to the parent element\u2019s size.','Headings already have default sizes (<code>h1</code> biggest to <code>h6</code> smallest). Only set <code>font-size</code> when you want to change them.','Set it on <code>body</code> to change everything at once, or on a class to change one piece.'],
+ h:420,
+ html:`<h1>Heading 1 (default size)</h1>
+<p>Normal paragraph (default 16px)</p>
+<p class="small">Small text: 12px</p>
+<p class="medium">Medium text: 24px</p>
+<p class="large">Large text: 40px</p>
+<p class="rem">Set with rem: 2rem</p>
+<p class="percent">Set with percent: 150%</p>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+.small { font-size: 12px; }
+.medium { font-size: 24px; }
+.large { font-size: 40px; }
+.rem { font-size: 2rem; }
+.percent { font-size: 150%; }`},
+fontfamily:{label:'Font style',title:'Changing the font style (font-family)',
+ intro:'<code>font-family</code> picks the typeface. List fonts in order: the browser uses the first one the visitor\u2019s device has. Always end with a generic backup family. What you see below depends on the fonts installed on your own device.',
+ notes:['Font names with spaces need quotes, like <code>"Times New Roman"</code>.','A list like <code>Arial, Helvetica, sans-serif</code> is called a font stack: if the first font is missing, the next one is tried.','The generic backup is one of <code>serif</code> (with little feet), <code>sans-serif</code> (clean), <code>monospace</code> (every letter the same width), <code>cursive</code> or <code>fantasy</code>.','Windows, Mac, Chromebooks and phones have slightly different fonts, which is why stacks matter.','Want more choices? Google Fonts has free fonts you can link in the <code>&lt;head&gt;</code>.'],
+ h:520,
+ html:`<h3>Sans-serif</h3>
+<p class="arial">Arial: The quick brown fox jumps over the lazy dog</p>
+<p class="verdana">Verdana: The quick brown fox jumps over the lazy dog</p>
+<p class="trebuchet">Trebuchet MS: The quick brown fox jumps over the lazy dog</p>
+
+<h3>Serif</h3>
+<p class="times">Times New Roman: The quick brown fox jumps over the lazy dog</p>
+<p class="georgia">Georgia: The quick brown fox jumps over the lazy dog</p>
+<p class="garamond">Garamond: The quick brown fox jumps over the lazy dog</p>
+
+<h3>Monospace</h3>
+<p class="courier">Courier New: The quick brown fox jumps over the lazy dog</p>
+
+<h3>Fun</h3>
+<p class="brush">Brush Script MT: The quick brown fox jumps</p>
+<p class="impact">Impact: The quick brown fox jumps over the lazy dog</p>
+<p class="comic">Comic Sans MS: The quick brown fox jumps over the lazy dog</p>
+<link rel="stylesheet" href="style.css">`,
+ css:`h3 { font-family: Arial, sans-serif; color: gray; margin-bottom: 4px; }
+p { margin: 4px 0; font-size: 18px; }
+
+.arial { font-family: Arial, Helvetica, sans-serif; }
+.verdana { font-family: Verdana, Geneva, sans-serif; }
+.trebuchet { font-family: "Trebuchet MS", sans-serif; }
+
+.times { font-family: "Times New Roman", Times, serif; }
+.georgia { font-family: Georgia, serif; }
+.garamond { font-family: Garamond, serif; }
+
+.courier { font-family: "Courier New", Courier, monospace; }
+
+.brush { font-family: "Brush Script MT", cursive; font-size: 24px; }
+.impact { font-family: Impact, fantasy; }
+.comic { font-family: "Comic Sans MS", cursive; }`}
+});
+var ORDER=['css','fontsize','fontfamily','bg','links','nav','table','overlay','gallery','popup','arrows','glass','scroll','timed','video'];
+var TABS=[{id:'start',label:'Start here'}].concat(ORDER.map(function(k){return {id:k,label:EX[k].label}}));
 var tabsEl=document.getElementById('tabs'),panel=document.getElementById('panel');
 
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -119,7 +479,7 @@ function codeBlock(name,code){
 }
 
 function buildDemo(ex){
-  var h=ex.html.replace(/<link[^>]*style\.css[^>]*>/,'<style>'+ex.css+'</style>');
+  var h=(ex.demoHtml||ex.html).replace(/<link[^>]*style\.css[^>]*>/,'<style>'+ex.css+'</style>');
   Object.keys(PHOTOS).forEach(function(k){h=h.split(k).join(PHOTOS[k])});
   return h;
 }
@@ -136,7 +496,14 @@ function showStart(){
    ['table','Show data in a table','Rows, columns and striped colors.'],
    ['overlay','Put words on a picture','Titles and captions over an image.'],
    ['gallery','Show lots of photos','A neat, scrolling row of pictures.'],
-   ['popup','Click a photo to enlarge it','An image popup (lightbox).']
+   ['popup','Click a photo to enlarge it','An image popup (lightbox).'],
+   ['arrows','Flip through photos with arrows','Previous and next buttons in the popup.'],
+   ['scroll','Animate things as I scroll','Slide, fade and pop up while scrolling.'],
+   ['glass','Make see-through glass panels','A transparent, blurry "liquid glass" look.'],
+   ['timed','Show things one after another','Timed appearance with setTimeout.'],
+   ['video','Use a video as my background','A looping video from a local file.'],
+   ['fontsize','Change the size of my text','px, rem and percent.'],
+   ['fontfamily','Change the font style','Common fonts with examples.']
   ].forEach(function(x){
     var d=el('div','card');
     d.appendChild(el('h3',null,x[1]));d.appendChild(el('p',null,x[2]));
