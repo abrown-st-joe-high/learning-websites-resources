@@ -464,7 +464,205 @@ p { margin: 4px 0; font-size: 18px; }
 .impact { font-family: Impact, fantasy; }
 .comic { font-family: "Comic Sans MS", cursive; }`}
 });
-var ORDER=['css','fontsize','fontfamily','bg','links','nav','table','overlay','gallery','popup','arrows','glass','scroll','timed','video'];
+var J_DATA=`[
+  { "name": "Lion", "emoji": "🦁", "habitat": "Savanna", "fact": "A group of lions is called a pride." },
+  { "name": "Penguin", "emoji": "🐧", "habitat": "Antarctica", "fact": "Penguins can’t fly, but they are excellent swimmers." },
+  { "name": "Octopus", "emoji": "🐙", "habitat": "Ocean", "fact": "An octopus has three hearts." }
+]`;
+var J_HEAD=`<div id="cards"></div>
+
+<script>
+  function showCards(animals) {
+    var box = document.getElementById("cards");
+    animals.forEach(function (animal) {
+      box.innerHTML +=
+        '<div class="card">' +
+        '<h2>' + animal.emoji + ' ' + animal.name + '</h2>' +
+        '<p><b>Habitat:</b> ' + animal.habitat + '</p>' +
+        '<p>' + animal.fact + '</p>' +
+        '</div>';
+    });
+  }
+
+`;
+Object.assign(EX,{
+reveal:{label:'Reveal answers',title:'Show and hide text (reveal an answer)',
+ intro:'A button can show or hide a section of text. This is perfect for quiz answers, hints, and FAQs. There are two ways: a few lines of JavaScript, or the built-in <code>&lt;details&gt;</code> tag that needs no JavaScript at all.',
+ notes:['The answer starts with the class <code>hidden</code>, which is <code>display: none</code>, so it is not shown on the page.','<code>classList.toggle("hidden")</code> adds the class if it is missing and removes it if it is there, so one button does both jobs.','The <code>if</code> statement checks whether the answer is hidden and changes the button words to match.','<code>&lt;details&gt;</code> with <code>&lt;summary&gt;</code> is a built-in show/hide. The summary is always visible and everything else appears when it is clicked.'],
+ h:400,
+ html:`<h3>Question 1: What does CSS stand for?</h3>
+<button onclick="toggleAnswer('a1', this)">Show Answer</button>
+<p id="a1" class="answer hidden">Cascading Style Sheets</p>
+
+<h3>Question 2: Which tag makes a link?</h3>
+<button onclick="toggleAnswer('a2', this)">Show Answer</button>
+<p id="a2" class="answer hidden">The &lt;a&gt; tag</p>
+
+<h3>No JavaScript version</h3>
+<details>
+  <summary>Click to reveal</summary>
+  <p>This text was hidden until you clicked!</p>
+</details>
+
+<script>
+  function toggleAnswer(id, button) {
+    var answer = document.getElementById(id);
+    answer.classList.toggle("hidden");
+
+    if (answer.classList.contains("hidden")) {
+      button.textContent = "Show Answer";
+    } else {
+      button.textContent = "Hide Answer";
+    }
+  }
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+button {
+  padding: 6px 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none;
+}
+
+.answer {
+  background-color: #e6ffe9;
+  border-left: 4px solid #27ae60;
+  padding: 8px 12px;
+}`},
+json:{label:'JSON data pages',title:'Build many cards from one JSON file',
+ intro:'Instead of copying and pasting the same HTML again and again, store the information in a <b>JSON file</b> as a list of objects. JavaScript loads the file and loops through the list, building one card for each object. Add another object to the file and a new card appears with no HTML changes.',
+ notes:['JSON looks like JavaScript objects. Keys and text use <b>double quotes</b>, items are separated by commas, and there is no comma after the last one.','The square brackets <code>[ ]</code> hold a list (array). Each <code>{ }</code> is one object. Every object has the same keys, so one template works for all of them.','<code>fetch("data.json")</code> loads the file and <code>response.json()</code> turns it into real JavaScript objects.','<code>forEach</code> runs once per object. Inside it, <code>animal.name</code> reads the <code>name</code> key.','To make a separate page for each item, link to <code>detail.html?id=2</code> and read the number with <code>new URLSearchParams(location.search).get("id")</code>, then show only that object.','<b>Important:</b> <code>fetch</code> only works when the page is served by a web server, such as GitHub Pages or the VS Code Live Server extension. Double-clicking the HTML file on your computer will not load the JSON. The live result below has the data built in for that reason.'],
+ h:400,
+ html:J_HEAD+`  fetch("data.json")
+    .then(function (response) { return response.json(); })
+    .then(function (data) { showCards(data); });
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ demoHtml:J_HEAD+`  showCards(`+J_DATA+`);
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ extra:[{name:'data.json',code:J_DATA}],
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  background-color: #f2f6ff;
+  border: 1px solid #c8d4f0;
+  border-radius: 10px;
+  padding: 4px 16px;
+  margin: 10px 0;
+}
+
+.card h2 {
+  margin: 8px 0;
+}`},
+quiz:{label:'Keeping score',title:'A quiz that keeps score',
+ intro:'A quiz is a list of question objects plus two variables: <code>current</code> (which question we are on) and <code>score</code> (how many are right). Each time the player answers, the code updates the variables and redraws the page.',
+ notes:['Each question is an object with <code>text</code>, a list of <code>choices</code>, and <code>answer</code>, the position of the correct choice. Counting starts at 0, so the first choice is 0, the second is 1, and so on.','<code>score++</code> adds one to the score. It only runs when the chosen number matches <code>q.answer</code>.','<code>current++</code> moves to the next question, then <code>showQuestion()</code> rebuilds the page from the data.','The buttons are disabled after one answer so players cannot keep guessing for extra points.','Want the questions in their own file? Move the <code>questions</code> list into <code>questions.json</code> and load it with <code>fetch</code> as shown in the JSON tab.'],
+ h:380,
+ html:`<h2 id="question"></h2>
+<div id="choices"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden" onclick="nextQuestion()">Next</button>
+<p id="score">Score: 0</p>
+
+<script>
+  var questions = [
+    { text: "What does HTML stand for?",
+      choices: ["HyperText Markup Language", "High Tech Modern Language", "Home Tool Markup Language"],
+      answer: 0 },
+    { text: "Which tag makes a link?",
+      choices: ["<img>", "<a>", "<p>"],
+      answer: 1 },
+    { text: "Which CSS property changes text color?",
+      choices: ["font-style", "color", "background"],
+      answer: 1 }
+  ];
+
+  var current = 0;
+  var score = 0;
+
+  function showQuestion() {
+    var q = questions[current];
+    document.getElementById("question").textContent = q.text;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("next").classList.add("hidden");
+
+    var box = document.getElementById("choices");
+    box.innerHTML = "";
+    q.choices.forEach(function (choice, i) {
+      var b = document.createElement("button");
+      b.textContent = choice;
+      b.onclick = function () { check(i); };
+      box.appendChild(b);
+    });
+  }
+
+  function check(i) {
+    var q = questions[current];
+    if (i === q.answer) {
+      score++;
+      document.getElementById("feedback").textContent = "Correct!";
+    } else {
+      document.getElementById("feedback").textContent =
+        "Not quite. The answer is: " + q.choices[q.answer];
+    }
+    document.getElementById("score").textContent = "Score: " + score;
+
+    document.querySelectorAll("#choices button").forEach(function (b) {
+      b.disabled = true;
+    });
+    document.getElementById("next").classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    current++;
+    if (current < questions.length) {
+      showQuestion();
+    } else {
+      document.getElementById("question").textContent = "Quiz finished!";
+      document.getElementById("choices").innerHTML = "";
+      document.getElementById("feedback").textContent =
+        "You got " + score + " out of " + questions.length;
+      document.getElementById("next").classList.add("hidden");
+    }
+  }
+
+  showQuestion();
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ css:`body {
+  font-family: Arial, sans-serif;
+}
+
+button {
+  padding: 8px 14px;
+  font-size: 16px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+
+#choices button {
+  display: block;
+}
+
+.hidden {
+  display: none;
+}
+
+#score {
+  font-weight: bold;
+}`}
+});
+var ORDER=['css','fontsize','fontfamily','bg','links','nav','table','overlay','gallery','popup','arrows','glass','scroll','timed','video','reveal','json','quiz'];
 var TABS=[{id:'start',label:'Start here'}].concat(ORDER.map(function(k){return {id:k,label:EX[k].label}}));
 var tabsEl=document.getElementById('tabs'),panel=document.getElementById('panel');
 
@@ -503,7 +701,10 @@ function showStart(){
    ['timed','Show things one after another','Timed appearance with setTimeout.'],
    ['video','Use a video as my background','A looping video from a local file.'],
    ['fontsize','Change the size of my text','px, rem and percent.'],
-   ['fontfamily','Change the font style','Common fonts with examples.']
+   ['fontfamily','Change the font style','Common fonts with examples.'],
+   ['reveal','Show and hide text','Reveal an answer with a button.'],
+   ['json','Make pages from a data file','Use JSON and JavaScript to build cards.'],
+   ['quiz','Keep score in a quiz','Questions, answers and a running score.']
   ].forEach(function(x){
     var d=el('div','card');
     d.appendChild(el('h3',null,x[1]));d.appendChild(el('p',null,x[2]));
@@ -527,6 +728,7 @@ function showEx(id){
   c.appendChild(el('h3',null,'The code'));
   c.appendChild(codeBlock('index.html',ex.html));
   c.appendChild(codeBlock('style.css',ex.css));
+  (ex.extra||[]).forEach(function(f){c.appendChild(codeBlock(f.name,f.code))});
   c.appendChild(el('h3',null,'How it works'));
   c.appendChild(el('ul','notes',ex.notes.map(function(n){return '<li>'+n+'</li>'}).join('')));
   c.appendChild(el('h3',null,'Live result'));
