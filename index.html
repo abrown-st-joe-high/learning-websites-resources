@@ -662,7 +662,158 @@ button {
   font-weight: bold;
 }`}
 });
-var ORDER=['css','fontsize','fontfamily','bg','links','nav','table','overlay','gallery','popup','arrows','glass','scroll','timed','video','reveal','json','quiz'];
+var PD_DATA=`[
+  { "id": "mountains", "title": "The Mountains", "image": "images/photo1.jpg", "text": "Mountains are large landforms that rise high above the land around them." },
+  { "id": "desert", "title": "The Desert", "image": "images/photo2.jpg", "text": "Deserts get very little rain, but many plants and animals have adapted to live there." },
+  { "id": "forest", "title": "The Forest", "image": "images/photo3.jpg", "text": "Forests are home to millions of different plants and animals." }
+]`;
+Object.assign(EX,{
+wrap:{label:'Wrapping captions',title:'Make long text on an image wrap',
+ intro:'In the text-on-an-image lesson, a long caption can run right off the edge of the picture. A few extra CSS lines make the text wrap onto more lines and stay inside the image.',
+ notes:['<code>max-width: calc(100% - 20px)</code> means a caption can never be wider than the image minus 10px on each side. When the text reaches that width, it wraps to a new line.','<code>box-sizing: border-box</code> counts the padding as part of the width, so the box does not poke past the edge.','<code>overflow-wrap: break-word</code> splits a single very long word if it still does not fit.','The centered caption also needs <code>width: max-content</code>. Without it, a box placed with <code>left: 50%</code> is only allowed to be about half as wide, so the text gets squished into a narrow column. With it, the box grows to fit the text, up to the max-width, and then wraps.','<code>text-align: center</code> or <code>right</code> lines up the wrapped lines. This part is optional.','To limit a caption to part of the image, uncomment the <code>max-width: 50%</code> line in <code>.top-left</code>.'],
+ h:360,
+ html:`<div class="image-box">
+  <img src="images/photo1.jpg">
+  <div class="caption top-left">A long caption in the top left that wraps onto more than one line when it is too long</div>
+  <div class="caption center">A very long centered title that wraps</div>
+  <div class="caption bottom-right">A long caption at the bottom right that wraps and lines up on the right</div>
+</div>
+<link rel="stylesheet" href="style.css">`,
+ css:`.image-box {
+  position: relative;
+  max-width: 500px;
+}
+
+.image-box img {
+  width: 100%;
+  display: block;
+}
+
+.caption {
+  position: absolute;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 8px 14px;
+  font-family: Arial, sans-serif;
+
+  /* Controls where the text wraps */
+  box-sizing: border-box;
+  max-width: calc(100% - 20px); /* Keeps a 10px margin from both edges */
+  overflow-wrap: break-word;    /* Breaks long words so they don't overflow */
+}
+
+.top-left {
+  top: 10px;
+  left: 10px;
+  /* Optional: limit to a specific portion of the image, e.g. 50% */
+  /* max-width: 50%; */
+}
+
+.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  width: max-content;           /* Prevents squishing to 50% width */
+  text-align: center;           /* Centers multi-line text */
+}
+
+.bottom-right {
+  bottom: 10px;
+  right: 10px;
+  text-align: right;            /* Optional: aligns wrapped lines to the right */
+}`},
+detail:{label:'Page from JSON',title:'Make an individual page from a JSON object',
+ intro:'Here you write the page layout <b>once</b> (<code>page.html</code>) and keep the content for every page in a JSON file. Each object holds a title, an image and a paragraph. A link like <code>page.html?id=forest</code> tells the page which object to show, and JavaScript fills in the <code>h1</code>, the image and the paragraph.',
+ notes:['Every object has a unique <code>id</code>. The part after the question mark in the web address (<code>?id=forest</code>) is how the id travels from one page to the next.','<code>new URLSearchParams(location.search).get("id")</code> reads that id from the address.','<code>pages.find(...)</code> searches the list for the object whose id matches.','<code>textContent</code> fills in text and <code>.src</code> fills in the image. To add more, put a new key in the JSON and a matching element in the page.','<code>index.html</code> loops through the same JSON to build the list of links, so adding a new object to <code>pages.json</code> adds a new link and a new working page with no other changes.','Like the last lesson, <code>fetch</code> needs a web server such as GitHub Pages. The live result below fakes the links with buttons, since this preview cannot open separate files.'],
+ h:480,
+ name:'page.html',
+ html:`<a href="index.html">&larr; Back to all pages</a>
+<h1 id="title"></h1>
+<img id="photo">
+<p id="text"></p>
+
+<script>
+  var id = new URLSearchParams(location.search).get("id");
+
+  fetch("pages.json")
+    .then(function (response) { return response.json(); })
+    .then(function (pages) {
+      var page = pages.find(function (p) { return p.id === id; });
+
+      if (!page) {
+        document.getElementById("title").textContent = "Page not found";
+        return;
+      }
+
+      document.getElementById("title").textContent = page.title;
+      document.getElementById("photo").src = page.image;
+      document.getElementById("text").textContent = page.text;
+    });
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ demoHtml:`<div class="menu">Pick a page: <span id="menu"></span></div>
+<hr>
+<h1 id="title"></h1>
+<img id="photo">
+<p id="text"></p>
+
+<script>
+  var pages = `+PD_DATA+`;
+
+  function showPage(page) {
+    document.getElementById("title").textContent = page.title;
+    document.getElementById("photo").src = page.image;
+    document.getElementById("text").textContent = page.text;
+  }
+
+  pages.forEach(function (p) {
+    var b = document.createElement("button");
+    b.textContent = p.title;
+    b.onclick = function () { showPage(p); };
+    document.getElementById("menu").appendChild(b);
+  });
+
+  showPage(pages[0]);
+<\/script>
+<link rel="stylesheet" href="style.css">`,
+ extra:[
+  {name:'pages.json',code:PD_DATA},
+  {name:'index.html (the list of links)',code:`<h1>My Pages</h1>
+<ul id="menu"></ul>
+
+<script>
+  fetch("pages.json")
+    .then(function (response) { return response.json(); })
+    .then(function (pages) {
+      pages.forEach(function (page) {
+        document.getElementById("menu").innerHTML +=
+          '<li><a href="page.html?id=' + page.id + '">' + page.title + '</a></li>';
+      });
+    });
+<\/script>`}
+ ],
+ css:`body {
+  font-family: Arial, sans-serif;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 0 16px;
+}
+
+img {
+  width: 100%;
+  max-width: 400px;
+  display: block;
+  border-radius: 8px;
+}
+
+button {
+  padding: 6px 12px;
+  font-size: 15px;
+  cursor: pointer;
+}`}
+});
+var ORDER=['css','fontsize','fontfamily','bg','links','nav','table','overlay','wrap','gallery','popup','arrows','glass','scroll','timed','video','reveal','json','detail','quiz'];
 var TABS=[{id:'start',label:'Start here'}].concat(ORDER.map(function(k){return {id:k,label:EX[k].label}}));
 var tabsEl=document.getElementById('tabs'),panel=document.getElementById('panel');
 
@@ -704,7 +855,9 @@ function showStart(){
    ['fontfamily','Change the font style','Common fonts with examples.'],
    ['reveal','Show and hide text','Reveal an answer with a button.'],
    ['json','Make pages from a data file','Use JSON and JavaScript to build cards.'],
-   ['quiz','Keep score in a quiz','Questions, answers and a running score.']
+   ['quiz','Keep score in a quiz','Questions, answers and a running score.'],
+   ['wrap','Keep long captions inside the image','Text that wraps instead of running off.'],
+   ['detail','Make one page per item','Fill a page from a JSON object.']
   ].forEach(function(x){
     var d=el('div','card');
     d.appendChild(el('h3',null,x[1]));d.appendChild(el('p',null,x[2]));
@@ -726,7 +879,7 @@ function showEx(id){
   c.appendChild(el('h2',null,ex.title));
   c.appendChild(el('p',null,ex.intro));
   c.appendChild(el('h3',null,'The code'));
-  c.appendChild(codeBlock('index.html',ex.html));
+  c.appendChild(codeBlock(ex.name||'index.html',ex.html));
   c.appendChild(codeBlock('style.css',ex.css));
   (ex.extra||[]).forEach(function(f){c.appendChild(codeBlock(f.name,f.code))});
   c.appendChild(el('h3',null,'How it works'));
